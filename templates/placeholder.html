@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h3>{{ title }}</h3>
+<p class="text-muted">Welcome, {{ current_user.name }}. Real content comes in the next steps.</p>
+{% endblock %}
