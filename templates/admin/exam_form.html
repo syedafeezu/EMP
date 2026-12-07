@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Examination{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8"><div class="card shadow-sm"><div class="card-body">
+  <h4>{{ 'Edit' if exam else 'New' }} examination</h4>
+  <form method="post" class="row g-3">
+    <div class="col-md-6"><label class="form-label">Course</label>
+      <select name="course_id" class="form-select" required>
+        {% for c in courses %}
+        <option value="{{ c.id }}" {{ 'selected' if v.get('course_id')|string == c.id|string }}>{{ c.code }} - {{ c.name }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-md-6"><label class="form-label">Examination name</label>
+      <input name="name" class="form-control" required value="{{ v.get('name') or '' }}"></div>
+    <div class="col-md-4"><label class="form-label">Type</label>
+      <select name="exam_type" class="form-select">
+        {% for t in types %}<option {{ 'selected' if v.get('exam_type') == t }}>{{ t }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-4"><label class="form-label">Duration (minutes)</label>
+      <input type="number" min="1" name="duration_minutes" class="form-control" required value="{{ v.get('duration_minutes') or '' }}"></div>
+    <div class="col-md-4"><label class="form-label">Maximum marks</label>
+      <input type="number" min="1" name="max_marks" class="form-control" required value="{{ v.get('max_marks') or '' }}"></div>
+    <div class="col-md-3"><label class="form-label">Slot creation start</label>
+      <input type="date" name="slot_creation_start" class="form-control" required value="{{ v.get('slot_creation_start') or '' }}"></div>
+    <div class="col-md-3"><label class="form-label">Slot creation end</label>
+      <input type="date" name="slot_creation_end" class="form-control" required value="{{ v.get('slot_creation_end') or '' }}"></div>
+    <div class="col-md-3"><label class="form-label">Booking start</label>
+      <input type="date" name="booking_start" class="form-control" required value="{{ v.get('booking_start') or '' }}"></div>
+    <div class="col-md-3"><label class="form-label">Booking end</label>
+      <input type="date" name="booking_end" class="form-control" required value="{{ v.get('booking_end') or '' }}"></div>
+    <div class="col-12">
+      <button class="btn btn-primary">Save</button>
+      <a class="btn btn-link" href="{{ url_for('admin.exams') }}">Cancel</a></div>
+  </form>
+</div></div></div></div>
+{% endblock %}

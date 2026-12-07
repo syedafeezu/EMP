@@ -11,7 +11,7 @@ auth_bp = Blueprint("auth", __name__)
 
 def role_home(user):
     """Where each role lands after login."""
-    return url_for({"admin": "admin_dashboard",
+    return url_for({"admin": "admin.dashboard",
                     "examiner": "examiner_dashboard",
                     "student": "student_dashboard"}[user.role])
 

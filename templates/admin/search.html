@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h3 class="mb-3">Search</h3>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><select name="type" class="form-select">
+    {% for k in ['students', 'examiners', 'exams', 'bookings'] %}
+    <option value="{{ k }}" {{ 'selected' if k == kind }}>{{ k|capitalize }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-7"><input name="q" class="form-control" placeholder="Name or ID (leave empty to list all)" value="{{ q }}"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+
+<table class="table table-striped bg-white">
+{% if kind == 'students' %}
+  <tr><th>ID</th><th>Name</th><th>Email</th><th>Roll no</th><th>Contact</th><th>Bookings</th></tr>
+  {% for u in results %}<tr><td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td>
+    <td>{{ u.student_profile.roll_no if u.student_profile }}</td><td>{{ u.student_profile.contact if u.student_profile }}</td>
+    <td>-</td></tr>{% endfor %}
+{% elif kind == 'examiners' %}
+  <tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Status</th></tr>
+  {% for u in results %}<tr><td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td>
+    <td>{{ u.examiner_profile.department if u.examiner_profile }}</td><td>{{ u.status }}</td></tr>{% endfor %}
+{% elif kind == 'exams' %}
+  <tr><th>ID</th><th>Name</th><th>Course</th><th>Type</th><th>Status</th><th></th></tr>
+  {% for e in results %}<tr><td>{{ e.id }}</td><td>{{ e.name }}</td><td>{{ e.course.code }}</td><td>{{ e.exam_type }}</td>
+    <td>{{ e.status }}</td><td><a href="{{ url_for('admin.exam_detail', exam_id=e.id) }}">Open</a></td></tr>{% endfor %}
+{% else %}
+  <tr><th>ID</th><th>Student</th><th>Exam</th><th>Slot</th><th>Status</th></tr>
+  {% for b in results %}<tr><td>{{ b.id }}</td><td>{{ b.student.name }}</td><td>{{ b.exam.name }}</td>
+    <td>{{ b.slot.date }} {{ b.slot.start_time.strftime('%H:%M') }}</td><td>{{ b.status }}</td></tr>{% endfor %}
+{% endif %}
+{% if not results %}<tr><td colspan="6" class="text-center text-muted">No results.</td></tr>{% endif %}
+</table>
+{% endblock %}

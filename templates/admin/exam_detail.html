@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div><h3>{{ exam.name }} <span class="badge bg-info text-dark fs-6">{{ exam.status }}</span></h3>
+    <div class="text-muted">{{ exam.course.code }} - {{ exam.course.name }} | {{ exam.exam_type }} |
+      {{ exam.duration_minutes }} min | {{ exam.max_marks }} marks</div></div>
+  <div>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.exam_form', exam_id=exam.id) }}">Edit / timelines</a>
+    <form class="d-inline" method="post" action="{{ url_for('admin.exam_delete', exam_id=exam.id) }}"
+          onsubmit="return confirm('Delete this examination?')">
+      <button class="btn btn-outline-danger btn-sm">Delete</button></form>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6"><div class="card shadow-sm h-100"><div class="card-body">
+    <h5>Timeline</h5>
+    <table class="table table-sm mb-0">
+      <tr><td>Slot creation</td><td>{{ exam.slot_creation_start }} to {{ exam.slot_creation_end }}</td></tr>
+      <tr><td>Student booking</td><td>{{ exam.booking_start }} to {{ exam.booking_end }}</td></tr>
+    </table>
+    <hr>
+    <h6>Open / close phases</h6>
+    <form method="post" action="{{ url_for('admin.exam_status', exam_id=exam.id) }}" class="d-flex gap-2">
+      <select name="status" class="form-select">
+        {% for s in statuses %}<option {{ 'selected' if s == exam.status }}>{{ s }}</option>{% endfor %}
+      </select><button class="btn btn-primary">Set</button></form>
+    <div class="form-text">Slot Creation = examiners can add slots. Booking Open = students can book.
+      Closed/Draft = both are shut.</div>
+  </div></div></div>
+
+  <div class="col-md-6"><div class="card shadow-sm h-100"><div class="card-body">
+    <h5>Assigned examiners</h5>
+    <form method="post" action="{{ url_for('admin.exam_assign_examiners', exam_id=exam.id) }}">
+      {% for u in examiners %}
+      <div class="form-check"><input class="form-check-input" type="checkbox" name="examiner_ids" value="{{ u.id }}"
+        id="ex{{ u.id }}" {{ 'checked' if u in exam.examiners }}>
+        <label class="form-check-label" for="ex{{ u.id }}">{{ u.name }}
+          <span class="text-muted small">{{ u.examiner_profile.department if u.examiner_profile }}</span></label></div>
+      {% else %}<p class="text-muted">No active examiners yet.</p>{% endfor %}
+      {% if examiners %}<button class="btn btn-sm btn-primary mt-2">Save assignment</button>{% endif %}
+    </form>
+  </div></div></div>
+
+  <div class="col-12"><div class="card shadow-sm"><div class="card-body">
+    <h5>Rubric <span class="small {{ 'text-success' if total == exam.max_marks else 'text-danger' }}">
+      ({{ total }} / {{ exam.max_marks }} marks allocated)</span></h5>
+    <table class="table table-sm">
+      <tr><th>Criterion</th><th>Max marks</th><th>Weightage %</th><th>Description</th><th></th></tr>
+      {% for r in exam.rubrics %}
+      <tr><td>{{ r.criterion }}</td><td>{{ r.max_marks }}</td><td>{{ r.weightage }}</td><td>{{ r.description }}</td>
+        <td class="text-end"><form method="post" action="{{ url_for('admin.rubric_delete', rubric_id=r.id) }}">
+          <button class="btn btn-sm btn-outline-danger">Remove</button></form></td></tr>
+      {% else %}<tr><td colspan="5" class="text-muted">No criteria yet.</td></tr>{% endfor %}
+    </table>
+    {% if exam.status == 'Draft' %}
+    <form method="post" action="{{ url_for('admin.rubric_add', exam_id=exam.id) }}" class="row g-2">
+      <div class="col-md-3"><input name="criterion" class="form-control" placeholder="Criterion" required></div>
+      <div class="col-md-2"><input type="number" min="1" name="max_marks" class="form-control" placeholder="Max marks" required></div>
+      <div class="col-md-2"><input type="number" step="any" name="weightage" class="form-control" placeholder="Weightage %"></div>
+      <div class="col-md-3"><input name="description" class="form-control" placeholder="Description"></div>
+      <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+    </form>
+    {% else %}<div class="form-text">Rubrics are locked once the exam leaves Draft.</div>{% endif %}
+  </div></div></div>
+</div>
+{% endblock %}

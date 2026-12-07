@@ -5,6 +5,7 @@ from flask import Flask, render_template, redirect, url_for
 from flask_login import LoginManager, current_user
 from models import db, User
 from auth import auth_bp, role_home
+from admin import admin_bp
 from decorators import role_required
 
 app = Flask(__name__)
@@ -13,6 +14,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///emp.db"    # file lives in ./
 
 db.init_app(app)
 app.register_blueprint(auth_bp)       # plug in the routes from auth.py
+app.register_blueprint(admin_bp)      # all /admin/... pages
 
 login_manager = LoginManager(app)
 login_manager.login_view = "auth.login"     # redirect here if a login is required
@@ -44,12 +46,6 @@ def home():
 
 
 # ---- placeholder dashboards: they move into their own files in Steps 3-5 ----
-@app.route("/admin")
-@role_required("admin")
-def admin_dashboard():
-    return render_template("placeholder.html", title="Admin Dashboard")
-
-
 @app.route("/examiner")
 @role_required("examiner")
 def examiner_dashboard():

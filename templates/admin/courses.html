@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h3>Courses</h3>
+  <a class="btn btn-primary" href="{{ url_for('admin.course_form') }}">+ New course</a></div>
+<table class="table table-striped bg-white">
+  <tr><th>ID</th><th>Code</th><th>Name</th><th>Status</th><th>Exams</th><th></th></tr>
+  {% for c in courses %}
+  <tr><td>{{ c.id }}</td><td>{{ c.code }}</td><td>{{ c.name }}</td>
+    <td><span class="badge bg-{{ 'success' if c.status == 'active' else 'secondary' }}">{{ c.status }}</span></td>
+    <td>{{ c.exams|length }}</td>
+    <td class="text-end">
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.course_form', course_id=c.id) }}">Edit</a>
+      <form class="d-inline" method="post" action="{{ url_for('admin.course_delete', course_id=c.id) }}"
+            onsubmit="return confirm('Delete this course?')">
+        <button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </td></tr>
+  {% else %}<tr><td colspan="6" class="text-center text-muted">No courses yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}
