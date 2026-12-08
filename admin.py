@@ -8,6 +8,7 @@ from sqlalchemy import or_
 from models import (db, User, ExaminerProfile, StudentProfile, Course, Exam,
                     Rubric, RubricScore, Slot, Booking)
 from decorators import role_required
+from rules import overlaps, reschedule_booking
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 admin_required = role_required("admin")
@@ -162,8 +163,9 @@ def exam_detail(exam_id):
     exam = db.get_or_404(Exam, exam_id)
     examiners = User.query.filter_by(role="examiner", status="active").order_by(User.name).all()
     total = sum(r.max_marks for r in exam.rubrics)
+    pending_eval = Booking.query.filter_by(exam_id=exam.id, status="Booked").count()
     return render_template("admin/exam_detail.html", exam=exam, examiners=examiners,
-                           total=total, statuses=EXAM_STATUSES)
+                           total=total, statuses=EXAM_STATUSES, pending_eval=pending_eval)
 
 
 @admin_bp.route("/exams/<int:exam_id>/delete", methods=["POST"])
@@ -346,3 +348,102 @@ def search():
     else:
         abort(404)
     return render_template("admin/search.html", results=results, q=q, kind=kind)
+
+
+# ------------------------------------------------------- publish results
+@admin_bp.route("/exams/<int:exam_id>/publish", methods=["POST"])
+@admin_required
+def exam_publish(exam_id):
+    exam = db.get_or_404(Exam, exam_id)
+    action = request.form.get("action")
+    if action == "publish":
+        if exam.status not in ("Closed", "Completed"):
+            flash("Set the examination to Closed or Completed before publishing results.", "danger")
+        else:
+            exam.results_published = True
+            db.session.commit()
+            pending = Booking.query.filter_by(exam_id=exam.id, status="Booked").count()
+            if pending:
+                flash(f"Results published. {pending} booking(s) are still unevaluated and show no result.", "warning")
+            else:
+                flash("Results published.", "success")
+    elif action == "unpublish":
+        exam.results_published = False
+        db.session.commit()
+        flash("Results hidden from students again.", "success")
+    else:
+        abort(400)
+    return redirect(url_for("admin.exam_detail", exam_id=exam.id))
+
+
+# ---------------------------------------------------- all slots / bookings
+@admin_bp.route("/slots")
+@admin_required
+def slots():
+    exam_id = request.args.get("exam_id", type=int)
+    query = Slot.query
+    if exam_id:
+        query = query.filter_by(exam_id=exam_id)
+    return render_template("admin/slots.html", slots=query.order_by(Slot.date.desc(), Slot.start_time).all(),
+                           exams=Exam.query.order_by(Exam.name).all(), exam_id=exam_id)
+
+
+@admin_bp.route("/bookings")
+@admin_required
+def bookings():
+    exam_id = request.args.get("exam_id", type=int)
+    status = request.args.get("status", "")
+    query = Booking.query
+    if exam_id:
+        query = query.filter_by(exam_id=exam_id)
+    if status:
+        query = query.filter_by(status=status)
+    return render_template("admin/bookings.html", bookings=query.order_by(Booking.id.desc()).all(),
+                           exams=Exam.query.order_by(Exam.name).all(), exam_id=exam_id, status=status)
+
+
+@admin_bp.route("/bookings/<int:booking_id>/reschedule", methods=["GET", "POST"])
+@admin_required
+def reschedule(booking_id):
+    booking = db.get_or_404(Booking, booking_id)
+    if booking.status != "Booked":
+        flash("Only active bookings can be rescheduled.", "danger")
+        return redirect(url_for("admin.bookings"))
+    if request.method == "POST":
+        slot_id = request.form.get("slot_id", type=int)
+        new_slot = db.session.get(Slot, slot_id) if slot_id else None
+        error = "Choose a slot." if new_slot is None else reschedule_booking(booking, new_slot)
+        if error:
+            flash(error, "danger")
+        else:
+            flash("Booking rescheduled.", "success")
+            return redirect(url_for("admin.bookings"))
+    options = [s for s in booking.exam.slots if s.id != booking.slot_id and s.status == "Available"]
+    return render_template("admin/reschedule.html", booking=booking, options=options)
+
+
+@admin_bp.route("/slots/<int:slot_id>/examiner", methods=["GET", "POST"])
+@admin_required
+def slot_change_examiner(slot_id):
+    slot = db.get_or_404(Slot, slot_id)
+    if slot.status in ("Cancelled", "Completed") or any(b.evaluation for b in slot.bookings):
+        flash("This slot is cancelled, completed or already evaluated, so its examiner cannot change.", "danger")
+        return redirect(url_for("admin.slots"))
+    candidates = (User.query.filter(User.role == "examiner", User.status == "active",
+                                    User.id != slot.examiner_id).order_by(User.name).all())
+    if request.method == "POST":
+        new = db.session.get(User, request.form.get("examiner_id", type=int) or 0)
+        if new not in candidates:
+            flash("Choose a valid active examiner.", "danger")
+        elif any(overlaps(slot.start_time, slot.end_time, s.start_time, s.end_time)
+                 for s in Slot.query.filter(Slot.examiner_id == new.id, Slot.date == slot.date,
+                                            Slot.status != "Cancelled", Slot.id != slot.id)):
+            flash(f"{new.name} already has an overlapping slot at that time.", "danger")
+        else:
+            slot.examiner_id = new.id
+            if new not in slot.exam.examiners:
+                slot.exam.examiners.append(new)       # keep the exam's examiner list consistent
+            db.session.commit()
+            flash(f"Examiner changed to {new.name}.", "success")
+            return redirect(url_for("admin.slots"))
+    return render_template("admin/change_examiner.html", slot=slot, candidates=candidates)

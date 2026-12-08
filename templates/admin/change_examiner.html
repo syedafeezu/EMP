@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Change examiner{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6"><div class="card shadow-sm"><div class="card-body">
+  <h4>Change examiner</h4>
+  <p class="text-muted">{{ slot.exam.name }} | {{ slot.date }}, {{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}<br>
+    Current examiner: <strong>{{ slot.examiner.name }}</strong></p>
+  <form method="post">
+    <div class="mb-3"><label class="form-label">New examiner</label>
+      <select name="examiner_id" class="form-select" required>
+        {% for u in candidates %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}
+      </select></div>
+    <button class="btn btn-primary">Change</button>
+    <a class="btn btn-link" href="{{ url_for('admin.slots') }}">Cancel</a>
+  </form>
+</div></div></div></div>
+{% endblock %}

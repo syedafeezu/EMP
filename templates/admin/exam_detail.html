@@ -44,6 +44,17 @@
   </div></div></div>
 
   <div class="col-12"><div class="card shadow-sm"><div class="card-body">
+    <h5>Results</h5>
+    <p class="mb-2">Unevaluated bookings: <strong>{{ pending_eval }}</strong>. Results are
+      {{ 'PUBLISHED (students can see them).' if exam.results_published else 'not published.' }}</p>
+    <form method="post" action="{{ url_for('admin.exam_publish', exam_id=exam.id) }}">
+      {% if exam.results_published %}<button name="action" value="unpublish" class="btn btn-outline-secondary btn-sm">Unpublish</button>
+      {% else %}<button name="action" value="publish" class="btn btn-success btn-sm">Publish results</button>{% endif %}
+    </form>
+    <div class="form-text">Publishing needs status Closed or Completed. Examiners cannot edit marks once published.</div>
+  </div></div></div>
+
+  <div class="col-12"><div class="card shadow-sm"><div class="card-body">
     <h5>Rubric <span class="small {{ 'text-success' if total == exam.max_marks else 'text-danger' }}">
       ({{ total }} / {{ exam.max_marks }} marks allocated)</span></h5>
     <table class="table table-sm">

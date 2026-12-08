@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
 from flask_login import current_user
-from models import db, Exam, Slot
+from models import db, Exam, Slot, Booking, Evaluation, RubricScore
 from decorators import role_required
 from rules import slot_creation_open, slot_editable, active_bookings, minutes_between, overlaps
 
@@ -28,8 +28,8 @@ def my_slots():
 def dashboard():
     today = date.today()
     slots = [s for s in my_slots() if s.status != "Cancelled"]
-    booked = [b for s in slots for b in active_bookings(s)]
-    pending = [b for b in booked if b.evaluation is None]
+    booked = [b for s in slots for b in s.bookings if b.status in ("Booked", "Completed")]
+    pending = [b for b in booked if b.status == "Booked"]     # booked but not evaluated yet
     exams = current_user.assigned_exams
     open_ids = {e.id for e in exams if slot_creation_open(e, today)}
     return render_template("examiner/dashboard.html", exams=exams, open_ids=open_ids,
@@ -126,3 +126,54 @@ def slot_remove(slot_id):
 def slot_bookings(slot_id):
     slot = my_slot_or_404(slot_id)      # only students in MY slots are visible to me
     return render_template("examiner/slot_bookings.html", slot=slot)
+
+
+@examiner_bp.route("/bookings/<int:booking_id>/evaluate", methods=["GET", "POST"])
+@examiner_required
+def evaluate(booking_id):
+    booking = db.get_or_404(Booking, booking_id)
+    slot, exam = booking.slot, booking.exam
+    if slot.examiner_id != current_user.id:          # RULE: only students booked in MY slots
+        abort(403)
+    back = redirect(url_for("examiner.slot_bookings", slot_id=slot.id))
+    if booking.status == "Cancelled":
+        flash("This booking was cancelled.", "danger")
+        return back
+    if exam.results_published:
+        flash("Results are published, so marks can no longer be changed.", "danger")
+        return back
+    if slot.date > date.today():
+        flash("You can evaluate only on or after the slot date.", "danger")
+        return back
+
+    ev = booking.evaluation
+    v = {f"score_{s.rubric_id}": s.marks for s in ev.scores} if ev else {}
+    if ev:
+        v["remarks"] = ev.remarks
+    if request.method == "POST":
+        v = request.form
+        scores = []
+        try:
+            for r in exam.rubrics:
+                marks = float(request.form[f"score_{r.id}"])
+                if not 0 <= marks <= r.max_marks:         # RULE: 0 <= marks <= criterion maximum
+                    raise ValueError
+                scores.append((r.id, marks))
+        except (ValueError, KeyError):
+            flash("Enter a mark between 0 and the maximum for every criterion.", "danger")
+        else:
+            if ev is None:
+                ev = Evaluation(booking_id=booking.id)
+                db.session.add(ev)
+            ev.examiner_id = current_user.id
+            ev.remarks = request.form.get("remarks", "").strip()
+            ev.evaluated_at = datetime.utcnow()
+            ev.scores = [RubricScore(rubric_id=rid, marks=m) for rid, m in scores]   # replaces old scores
+            ev.total_marks = sum(m for _, m in scores)
+            booking.status = "Completed"
+            if not any(b.status == "Booked" for b in slot.bookings):
+                slot.status = "Completed"                 # everyone in the slot has been evaluated
+            db.session.commit()
+            flash(f"Saved. Total: {ev.total_marks} / {exam.max_marks}.", "success")
+            return back
+    return render_template("examiner/evaluate.html", booking=booking, exam=exam, v=v)

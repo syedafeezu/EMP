@@ -9,7 +9,9 @@
   {% for b in slot.bookings %}
   <tr><td>{{ b.student.name }}</td><td>{{ b.student.email }}</td>
     <td>{{ b.student.student_profile.roll_no if b.student.student_profile }}</td><td>{{ b.status }}</td>
-    <td>{{ 'Done' if b.evaluation else ('Pending' if b.status == 'Booked' else '-') }}</td></tr>
+    <td>{% if b.status != 'Cancelled' %}{% if b.evaluation %}{{ b.evaluation.total_marks }} / {{ b.exam.max_marks }}
+      {% endif %}<a class="btn btn-sm btn-outline-primary" href="{{ url_for('examiner.evaluate', booking_id=b.id) }}">{{ 'Edit marks' if b.evaluation else 'Evaluate' }}</a>
+      {% else %}-{% endif %}</td></tr>
   {% else %}<tr><td colspan="5" class="text-center text-muted">Nobody has booked this slot yet.</td></tr>{% endfor %}
 </table>
 <a href="{{ url_for('examiner.slots') }}">&larr; Back to my slots</a>

@@ -11,12 +11,25 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container">
     <a class="navbar-brand" href="{{ url_for('home') }}">EMP</a>
-    {% if current_user.is_authenticated and current_user.role == 'admin' %}
+    {% if current_user.is_authenticated %}
     <div class="d-flex gap-3 me-auto ms-3">
-      <a class="nav-link text-light" href="{{ url_for('admin.courses') }}">Courses</a>
-      <a class="nav-link text-light" href="{{ url_for('admin.exams') }}">Exams</a>
-      <a class="nav-link text-light" href="{{ url_for('admin.examiners') }}">Examiners</a>
-      <a class="nav-link text-light" href="{{ url_for('admin.search') }}">Search</a>
+      {% if current_user.role == 'admin' %}
+        <a class="nav-link text-light" href="{{ url_for('admin.courses') }}">Courses</a>
+        <a class="nav-link text-light" href="{{ url_for('admin.exams') }}">Exams</a>
+        <a class="nav-link text-light" href="{{ url_for('admin.examiners') }}">Examiners</a>
+        <a class="nav-link text-light" href="{{ url_for('admin.slots') }}">Slots</a>
+        <a class="nav-link text-light" href="{{ url_for('admin.bookings') }}">Bookings</a>
+        <a class="nav-link text-light" href="{{ url_for('admin.search') }}">Search</a>
+      {% elif current_user.role == 'examiner' %}
+        <a class="nav-link text-light" href="{{ url_for('examiner.dashboard') }}">Dashboard</a>
+        <a class="nav-link text-light" href="{{ url_for('examiner.slots') }}">My slots</a>
+      {% else %}
+        <a class="nav-link text-light" href="{{ url_for('student.dashboard') }}">Dashboard</a>
+        <a class="nav-link text-light" href="{{ url_for('student.exams') }}">Examinations</a>
+        <a class="nav-link text-light" href="{{ url_for('student.bookings') }}">My bookings</a>
+        <a class="nav-link text-light" href="{{ url_for('student.results') }}">Results</a>
+        <a class="nav-link text-light" href="{{ url_for('student.profile') }}">Profile</a>
+      {% endif %}
     </div>
     {% endif %}
     <div class="ms-auto d-flex align-items-center gap-3">
@@ -31,13 +44,11 @@
 </nav>
 
 <main class="container py-4">
-  <!-- flashed messages: flash("text", "danger") becomes a red Bootstrap alert -->
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
       <div class="alert alert-{{ category }}">{{ message }}</div>
     {% endfor %}
   {% endwith %}
-
   {% block content %}{% endblock %}
 </main>
 </body>

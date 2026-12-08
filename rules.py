@@ -28,7 +28,7 @@ def active_bookings(slot):
 def slot_editable(slot):
     """Examiner may change/remove a slot only before booking starts: nobody booked, phase not past slot creation."""
     return (slot.status != "Cancelled" and slot.exam.status in ("Draft", "Slot Creation")
-            and not active_bookings(slot))
+            and not [b for b in slot.bookings if b.status in ("Booked", "Completed")])
 
 
 def minutes_between(start, end):
@@ -87,5 +87,43 @@ def cancel_booking(booking, today=None):
     db.session.refresh(slot)
     if slot.status == "Full":
         slot.status = "Available"       # a seat is free again, re-open the slot
+    db.session.commit()
+    return None
+
+
+def reschedule_booking(booking, new_slot, today=None):
+    """Admin moves a student to another slot of the SAME exam. Booking window is ignored (admin exception),
+    but seats, clashes and status are still checked."""
+    today = today or date.today()
+    old = booking.slot
+    if booking.status != "Booked":
+        return "Only active (not yet evaluated) bookings can be rescheduled."
+    if new_slot.exam_id != booking.exam_id:
+        return "The new slot must belong to the same examination."
+    if new_slot.id == old.id:
+        return "The student is already booked in that slot."
+    if new_slot.status != "Available":
+        return "The new slot is not available."
+    if new_slot.date < today:
+        return "The new slot is in the past."
+    for b in Booking.query.filter_by(student_id=booking.student_id, status="Booked"):
+        if b.id != booking.id and b.slot.date == new_slot.date and \
+                overlaps(new_slot.start_time, new_slot.end_time, b.slot.start_time, b.slot.end_time):
+            return "That slot clashes with another booking of this student."
+    # same atomic seat-taking trick as book_slot()
+    taken = (Slot.query.filter(Slot.id == new_slot.id, Slot.status == "Available", Slot.available_seats > 0)
+             .update({Slot.available_seats: Slot.available_seats - 1}))
+    if taken == 0:
+        db.session.rollback()
+        return "The new slot has no free seats."
+    Slot.query.filter(Slot.id == old.id).update({Slot.available_seats: Slot.available_seats + 1})  # free the old seat
+    booking.slot_id = new_slot.id
+    db.session.flush()
+    db.session.refresh(new_slot)
+    db.session.refresh(old)
+    if new_slot.available_seats == 0:
+        new_slot.status = "Full"
+    if old.status == "Full":
+        old.status = "Available"
     db.session.commit()
     return None

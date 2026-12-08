@@ -119,7 +119,7 @@ class Booking(db.Model):
     booked_at = db.Column(db.DateTime, default=datetime.utcnow)
     status = db.Column(db.String(20), default="Booked")   # Booked / Cancelled / Completed
 
-    student = db.relationship("User", foreign_keys=[student_id])
+    student = db.relationship("User", foreign_keys=[student_id], backref="bookings")
     exam = db.relationship("Exam")
     evaluation = db.relationship("Evaluation", backref="booking", uselist=False)
 

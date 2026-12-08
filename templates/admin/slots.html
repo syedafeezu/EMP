@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}All slots{% endblock %}
+{% block content %}
+<h3 class="mb-3">All examination slots</h3>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-6"><select name="exam_id" class="form-select"><option value="">All examinations</option>
+    {% for e in exams %}<option value="{{ e.id }}" {{ 'selected' if e.id == exam_id }}>{{ e.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Filter</button></div>
+</form>
+<table class="table table-striped bg-white">
+  <tr><th>ID</th><th>Exam</th><th>Examiner</th><th>Date</th><th>Time</th><th>Seats free</th><th>Status</th><th></th></tr>
+  {% for s in slots %}
+  <tr><td>{{ s.id }}</td><td>{{ s.exam.name }}</td><td>{{ s.examiner.name }}</td><td>{{ s.date }}</td>
+    <td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
+    <td>{{ s.available_seats }} / {{ s.capacity }}</td>
+    <td><span class="badge bg-{{ {'Available': 'success', 'Full': 'warning', 'Cancelled': 'secondary', 'Completed': 'dark'}[s.status] }}">{{ s.status }}</span></td>
+    <td class="text-end">{% if s.status in ['Available', 'Full'] %}
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.slot_change_examiner', slot_id=s.id) }}">Change examiner</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="8" class="text-center text-muted">No slots.</td></tr>{% endfor %}
+</table>
+{% endblock %}

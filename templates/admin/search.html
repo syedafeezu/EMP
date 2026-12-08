@@ -16,7 +16,7 @@
   <tr><th>ID</th><th>Name</th><th>Email</th><th>Roll no</th><th>Contact</th><th>Bookings</th></tr>
   {% for u in results %}<tr><td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td>
     <td>{{ u.student_profile.roll_no if u.student_profile }}</td><td>{{ u.student_profile.contact if u.student_profile }}</td>
-    <td>-</td></tr>{% endfor %}
+    <td>{{ u.bookings|length }}</td></tr>{% endfor %}
 {% elif kind == 'examiners' %}
   <tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Status</th></tr>
   {% for u in results %}<tr><td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td>
