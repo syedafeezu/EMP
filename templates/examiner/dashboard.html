@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Examiner Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-3">Examiner Dashboard</h3>
+<div class="row g-3 mb-4">
+  {% for label, n in [('Assigned exams', exams|length), ('Slots created', slot_count), ('Students booked', booked_count), ('Pending evaluations', pending|length)] %}
+  <div class="col-6 col-md-3"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="display-6">{{ n }}</div><div class="text-muted">{{ label }}</div></div></div></div>
+  {% endfor %}
+</div>
+<h5>Assigned examinations</h5>
+<table class="table table-striped bg-white">
+  <tr><th>Exam</th><th>Type</th><th>Status</th><th>Slot creation window</th><th></th></tr>
+  {% for e in exams %}
+  <tr><td>{{ e.name }} <span class="text-muted small">({{ e.course.code }})</span></td><td>{{ e.exam_type }}</td>
+    <td><span class="badge bg-info text-dark">{{ e.status }}</span></td>
+    <td>{{ e.slot_creation_start }} to {{ e.slot_creation_end }}</td>
+    <td class="text-end">{% if e.id in open_ids %}<a class="btn btn-sm btn-primary" href="{{ url_for('examiner.slot_form') }}">+ Add slot</a>
+      {% else %}<span class="text-muted small">slot creation closed</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted">No examinations assigned yet.</td></tr>{% endfor %}
+</table>
+{% if pending %}
+<h5 class="mt-4">Pending evaluations</h5>
+<ul class="list-group">
+  {% for b in pending %}<li class="list-group-item">{{ b.student.name }} - {{ b.exam.name }} ({{ b.slot.date }})</li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

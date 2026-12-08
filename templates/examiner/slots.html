@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My slots{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h3>My slots</h3>
+  <a class="btn btn-primary" href="{{ url_for('examiner.slot_form') }}">+ Add slot</a></div>
+<table class="table table-striped bg-white">
+  <tr><th>Exam</th><th>Date</th><th>Time</th><th>Seats free</th><th>Status</th><th></th></tr>
+  {% for s in slots %}
+  <tr><td>{{ s.exam.name }}</td><td>{{ s.date }}</td>
+    <td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
+    <td>{{ s.available_seats }} / {{ s.capacity }}</td>
+    <td><span class="badge bg-{{ {'Available': 'success', 'Full': 'warning', 'Cancelled': 'secondary', 'Completed': 'dark'}[s.status] }}">{{ s.status }}</span></td>
+    <td class="text-end">
+      {% if s.status != 'Cancelled' %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('examiner.slot_bookings', slot_id=s.id) }}">Students</a>{% endif %}
+      {% if s.id in editable_ids %}
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('examiner.slot_form', slot_id=s.id) }}">Edit</a>
+        <form class="d-inline" method="post" action="{{ url_for('examiner.slot_remove', slot_id=s.id) }}" onsubmit="return confirm('Remove this slot?')">
+          <button class="btn btn-sm btn-outline-danger">Remove</button></form>
+      {% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="text-center text-muted">No slots yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

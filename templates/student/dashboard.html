@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-3">Welcome, {{ current_user.name }}</h3>
+<div class="row g-3 mb-4">
+  {% for label, n in [('Exams open for booking', open_exams|length), ('Available slots', free_slots), ('Active bookings', booked_count), ('Published results', results|length)] %}
+  <div class="col-6 col-md-3"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="display-6">{{ n }}</div><div class="text-muted">{{ label }}</div></div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-md-6"><div class="card shadow-sm h-100"><div class="card-body">
+    <h5>Open for booking</h5>
+    {% for e in open_exams %}<div class="d-flex justify-content-between border-bottom py-2">
+      <span>{{ e.name }} <span class="text-muted small">({{ e.course.code }}, until {{ e.booking_end }})</span></span>
+      <a href="{{ url_for('student.exam_detail', exam_id=e.id) }}">View slots</a></div>
+    {% else %}<p class="text-muted mb-0">Nothing is open right now.</p>{% endfor %}
+  </div></div></div>
+  <div class="col-md-6"><div class="card shadow-sm h-100"><div class="card-body">
+    <h5>Upcoming examinations</h5>
+    {% for b in upcoming %}<div class="border-bottom py-2">{{ b.exam.name }} <br>
+      <span class="text-muted small">{{ b.slot.date }}, {{ b.slot.start_time.strftime('%H:%M') }} - {{ b.slot.end_time.strftime('%H:%M') }}
+      with {{ b.slot.examiner.name }}</span></div>
+    {% else %}<p class="text-muted mb-0">No upcoming bookings.</p>{% endfor %}
+  </div></div></div>
+</div>
+{% endblock %}

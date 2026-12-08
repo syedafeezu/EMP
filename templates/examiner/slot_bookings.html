@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Slot students{% endblock %}
+{% block content %}
+<h3>{{ slot.exam.name }}</h3>
+<p class="text-muted">{{ slot.date }}, {{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}
+  | {{ slot.capacity - slot.available_seats }} of {{ slot.capacity }} seats taken</p>
+<table class="table table-striped bg-white">
+  <tr><th>Student</th><th>Email</th><th>Roll no</th><th>Booking</th><th>Evaluation</th></tr>
+  {% for b in slot.bookings %}
+  <tr><td>{{ b.student.name }}</td><td>{{ b.student.email }}</td>
+    <td>{{ b.student.student_profile.roll_no if b.student.student_profile }}</td><td>{{ b.status }}</td>
+    <td>{{ 'Done' if b.evaluation else ('Pending' if b.status == 'Booked' else '-') }}</td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted">Nobody has booked this slot yet.</td></tr>{% endfor %}
+</table>
+<a href="{{ url_for('examiner.slots') }}">&larr; Back to my slots</a>
+{% endblock %}

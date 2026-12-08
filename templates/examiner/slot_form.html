@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Slot{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6"><div class="card shadow-sm"><div class="card-body">
+  <h4>{{ 'Edit' if slot else 'New' }} slot</h4>
+  <form method="post">
+    <div class="mb-3"><label class="form-label">Examination</label>
+      {% if slot %}<input class="form-control" value="{{ slot.exam.name }}" disabled>
+      {% else %}<select name="exam_id" class="form-select" required>
+        {% for e in open_exams %}<option value="{{ e.id }}" {{ 'selected' if v.get('exam_id')|string == e.id|string }}>{{ e.name }} ({{ e.duration_minutes }} min)</option>{% endfor %}
+      </select>{% endif %}</div>
+    <div class="mb-3"><label class="form-label">Date</label>
+      <input type="date" name="date" class="form-control" required value="{{ v.get('date') or '' }}"></div>
+    <div class="row">
+      <div class="col mb-3"><label class="form-label">Start time</label>
+        <input type="time" name="start_time" class="form-control" required value="{{ v.get('start_time') or '' }}"></div>
+      <div class="col mb-3"><label class="form-label">End time</label>
+        <input type="time" name="end_time" class="form-control" required value="{{ v.get('end_time') or '' }}"></div>
+    </div>
+    <div class="mb-3"><label class="form-label">Maximum students</label>
+      <input type="number" min="1" name="capacity" class="form-control" required value="{{ v.get('capacity') or '' }}"></div>
+    <button class="btn btn-primary">Save</button>
+    <a class="btn btn-link" href="{{ url_for('examiner.slots') }}">Cancel</a>
+  </form>
+</div></div></div></div>
+{% endblock %}
