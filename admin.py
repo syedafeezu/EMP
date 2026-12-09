@@ -118,6 +118,8 @@ def validate_exam(d, exam):
         return "Booking cannot start before slot creation starts."
     if exam and sum(r.max_marks for r in exam.rubrics) > d["max_marks"]:
         return "Maximum marks cannot be lower than the total of the existing rubrics."
+    if exam and exam.status != "Draft" and d["max_marks"] != exam.max_marks:
+        return "Maximum marks can only be changed while the exam is in Draft."
     return None
 
 
