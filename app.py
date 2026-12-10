@@ -11,7 +11,7 @@ from student import student_bp
 from decorators import role_required
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "change-me-before-submission"      # signs session cookies
+app.config["SECRET_KEY"] = "5216yfhcfxsrwtypiohvhhcgdew2rwjwj"      # signs session cookies
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///emp.db"    # file lives in ./instance/
 
 db.init_app(app)

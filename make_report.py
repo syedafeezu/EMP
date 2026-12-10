@@ -19,7 +19,7 @@ ROLL = "24f2001796"
 EMAIL = "24f2001796@ds.study.iitm.ac.in"
 ABOUT = ("I'm a dual-degree student of the IIT Madras BS degree programme and Jerusalem College of "
          "Engineering, with a background in AI/ML. This is my first full-stack web application.")
-VIDEO_LINK = ""      # Drive link, access = anyone with the link
+VIDEO_LINK = "https://drive.google.com/file/d/1jWwajaPBg2RT4C-gieVz9SYJFos0sDtd/view?usp=drivesdk"      # Drive link, access = anyone with the link
 # Be HONEST here. Describe what you really did.
 AI_DECLARATION = (
     "<b>Extent of AI/LLM use: high.</b> Due to my end semester exams, I used Claude (Anthropic) to plan the "
@@ -28,11 +28,11 @@ AI_DECLARATION = (
     "(logged in CHANGES.md). I ran and tested every feature manually, studied the code file by file, and can "
     "explain and modify it. The project statement analysis, final verification and the demo are my own."
 )
-OUTPUT = "2_EMP_Project_Documentation_2page.pdf"
+OUTPUT = "EMP_Project_Documentation_2page.pdf"
 # =========================================================================
 # =========================================================================
 
-BLUE = colors.HexColor("#1f3a5f")
+BLUE = colors.HexColor("#000000")
 PH = '<font backColor="#fff176">[%s]</font>'
 
 
@@ -43,10 +43,10 @@ def val(v, label):
 body = ParagraphStyle("body", fontName="Helvetica", fontSize=10, leading=11.8, spaceAfter=2)
 small = ParagraphStyle("small", parent=body, fontSize=8, leading=9.4, spaceAfter=0)
 bullet = ParagraphStyle("bullet", parent=body, leftIndent=10, bulletIndent=1, spaceAfter=0.5)
-h = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=11, leading=13, textColor=BLUE,
+h = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=11, leading=13, textColor=colors.black,
                    spaceBefore=6, spaceAfter=2)
-title = ParagraphStyle("title", fontName="Helvetica-Bold", fontSize=15, leading=18, textColor=BLUE, spaceAfter=0)
-sub = ParagraphStyle("sub", parent=body, textColor=colors.grey, fontSize=9, spaceAfter=3)
+title = ParagraphStyle("title", fontName="Helvetica-Bold", fontSize=15, leading=18, textColor=colors.black, spaceAfter=0)
+sub = ParagraphStyle("sub", parent=body, textColor=colors.black, fontSize=9, spaceAfter=3)
 
 
 def H(text):
@@ -186,8 +186,7 @@ def schema_table(width):
 def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("Helvetica", 8)
-    canvas.setFillColor(colors.grey)
-    canvas.drawString(1.5 * cm, 0.9 * cm, "Examination Management Portal - Project Report")
+    canvas.setFillColor(colors.black)
     canvas.drawRightString(A4[0] - 1.5 * cm, 0.9 * cm, "Page %d" % doc.page)
     canvas.restoreState()
 
@@ -199,7 +198,7 @@ def build():
     W = A4[0] - 3 * cm
     s = []
     s += [Paragraph("Examination Management Portal (EMP)", title),
-          Paragraph("Project report - Application Development 1 (Sep 2026 term)", sub)]
+          Paragraph("Project Documentation - Application Development 1 (Sep 2026 term)", sub)]
 
     s += [H("Author"),
           Paragraph("<b>Name:</b> %s &nbsp;&nbsp; <b>Roll number:</b> %s &nbsp;&nbsp; <b>Email:</b> %s"

@@ -23,7 +23,7 @@ REQUIRED = ["app.py", "models.py", "requirements.txt", "README.md", "templates/b
 RECOMMENDED = ["CHANGES.md", "tests"]
 
 if len(sys.argv) != 2 or not sys.argv[1].lower().endswith(".pdf"):
-    sys.exit("Usage: python make_zip.py path/to/final_report.pdf")
+    sys.exit("Usage: python make_zip.py path/to/your_final_report.pdf")
 report = Path(sys.argv[1])
 root = Path(__file__).resolve().parent if (Path(__file__).resolve().parent / "app.py").exists() else Path.cwd()
 if not report.exists():
