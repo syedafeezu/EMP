@@ -14,24 +14,25 @@ from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, Tab
                                 Flowable, KeepTogether)
 
 # =========================== CONFIG: EDIT THIS ===========================
-NAME = "SYED AFEEZU RAHEMAN A"            # e.g. "Your Full Name"
-ROLL = "24f2001796"            # e.g. "21f1000000"
-EMAIL = "24f2001796@ds.study.iitm.ac.in"           # student email
-ABOUT = (" I'm a Dual degree student of the IIT Madras BS degree programme and Jerusalem College of Engineering with a background in AI/ML."
-         "This is my first full-stack web application.")
+NAME = "SYED AFEEZU RAHEMAN A"
+ROLL = "24f2001796"
+EMAIL = "24f2001796@ds.study.iitm.ac.in"
+ABOUT = ("I'm a dual-degree student of the IIT Madras BS degree programme and Jerusalem College of "
+         "Engineering, with a background in AI/ML. This is my first full-stack web application.")
 VIDEO_LINK = ""      # Drive link, access = anyone with the link
 # Be HONEST here. Describe what you really did.
 AI_DECLARATION = (
-    "<b>Extent of AI/LLM use: high.</b> Due to my end semester exam ,I had to use Claude (Anthropic) to plan the architecture, generate most of "
-    "the Flask code (models, routes, business rules, Jinja2 templates) and Reviewed them myself. An AI "
-    "coding agent (Antigravity) was used to write the pytest suite and fix bugs (logged in "
-    "CHANGES.md). I ran and tested every feature manually, studied the code file by file, and can explain and "
-    "modify it. The project statement analysis, final verification and the demo are my own."
+    "<b>Extent of AI/LLM use: high.</b> Due to my end semester exams, I used Claude (Anthropic) to plan the "
+    "architecture and generate most of the Flask code (models, routes, business rules, Jinja2 templates), and "
+    "I reviewed it myself. An AI coding agent (Antigravity) was used to write the pytest suite and fix bugs "
+    "(logged in CHANGES.md). I ran and tested every feature manually, studied the code file by file, and can "
+    "explain and modify it. The project statement analysis, final verification and the demo are my own."
 )
-OUTPUT = "EMP_Project_Report.pdf"
+OUTPUT = "2_EMP_Project_Documentation_2page.pdf"
+# =========================================================================
 # =========================================================================
 
-BLUE = colors.HexColor("#000000")
+BLUE = colors.HexColor("#1f3a5f")
 PH = '<font backColor="#fff176">[%s]</font>'
 
 
@@ -43,9 +44,9 @@ body = ParagraphStyle("body", fontName="Helvetica", fontSize=10, leading=11.8, s
 small = ParagraphStyle("small", parent=body, fontSize=8, leading=9.4, spaceAfter=0)
 bullet = ParagraphStyle("bullet", parent=body, leftIndent=10, bulletIndent=1, spaceAfter=0.5)
 h = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=11, leading=13, textColor=BLUE,
-                   spaceBefore=6, spaceAfter=2,underlineWidth=0.5, underlineOffset=-1.5, underlineGap=0.5)
+                   spaceBefore=6, spaceAfter=2)
 title = ParagraphStyle("title", fontName="Helvetica-Bold", fontSize=15, leading=18, textColor=BLUE, spaceAfter=0)
-sub = ParagraphStyle("sub", parent=body, textColor=colors.black, fontSize=9, spaceAfter=3)
+sub = ParagraphStyle("sub", parent=body, textColor=colors.grey, fontSize=9, spaceAfter=3)
 
 
 def H(text):
